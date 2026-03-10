@@ -3,6 +3,7 @@ const path = require('path');
 const posts = require('./routes/posts');
 const port = process.env.PORT || 8000;
 const logger = require('./middleware/logger.js');
+const notFound = require('./middleware/notFound.js');
 const errorHandler = require('./middleware/error.js');
 
 
@@ -16,15 +17,16 @@ app.use(express.urlencoded({extended : false}));//this will allow us to send for
 //Logger middleware
 app.use(logger);
 
+//setup statis folder
+app.use(express.static(path.join(__dirname, 'public')));
+
 //Routes
 app.use('/api/posts', posts);
 
-app.use((req, res, next) =>{
-  const error = new Error('Not Found');
-  error.status = 404;
-  next(error);
-});
-//error handler
+//Not found middleware
+app.use(notFound);
+
+//Error handler
 app.use(errorHandler);
 
 app.listen(port,()=>console.log(`Server is listening on port ${port}`));
